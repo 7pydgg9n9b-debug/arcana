@@ -1,0 +1,481 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARCANA — The Cinematic Oracle</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg: #111014;
+  --panel: #19171d;
+  --panel2: #211d24;
+  --gold: #c2a46b;
+  --gold-light: #e2c98f;
+  --burgundy: #681f32;
+  --text: #e8e0d4;
+  --muted: #91878b;
+  --border: rgba(194,164,107,.22);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 245px;
+  background: #17151a;
+  border-right: 1px solid var(--border);
+  padding: 32px 20px;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.brand {
+  text-align: center;
+  margin-bottom: 42px;
+}
+
+.brand h1 {
+  font-family: 'Cinzel', serif;
+  color: var(--gold-light);
+  letter-spacing: 6px;
+  font-size: 29px;
+}
+
+.brand p {
+  font-size: 9px;
+  letter-spacing: 3px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+
+.nav-label {
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 2px;
+  margin: 20px 12px 12px;
+}
+
+.nav-btn {
+  width: 100%;
+  display: flex;
+  gap: 13px;
+  align-items: center;
+  border: 1px solid transparent;
+  color: var(--muted);
+  background: transparent;
+  padding: 13px 12px;
+  border-radius: 7px;
+  text-align: left;
+  font-size: 13px;
+  transition: .25s;
+  margin-bottom: 5px;
+}
+
+.nav-btn:hover,
+.nav-btn.active {
+  color: var(--gold-light);
+  background: rgba(194,164,107,.08);
+  border-color: var(--border);
+}
+
+.nav-icon {
+  width: 20px;
+  text-align: center;
+  font-size: 16px;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: 18px 10px 0;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.8;
+}
+
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: 38px 5%;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.breadcrumb {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.status {
+  font-size: 10px;
+  color: var(--gold);
+  letter-spacing: 1px;
+}
+
+.hero {
+  text-align: center;
+  padding: 75px 15px 55px;
+}
+
+.ornament {
+  color: var(--gold);
+  font-size: 25px;
+  margin-bottom: 20px;
+}
+
+.hero h2 {
+  font-family: 'Cinzel', serif;
+  font-size: clamp(27px, 4vw, 43px);
+  font-weight: 400;
+  color: var(--gold-light);
+  letter-spacing: 2px;
+}
+
+.hero p {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 15px;
+  letter-spacing: 1px;
+}
+
+.divider {
+  width: 100px;
+  height: 1px;
+  background: var(--gold);
+  margin: 30px auto;
+  opacity: .5;
+}
+
+.oracle-area {
+  max-width: 850px;
+  margin: auto;
+  border: 1px solid var(--border);
+  background: linear-gradient(145deg, #1d1920, #141217);
+  border-radius: 12px;
+  padding: 38px 25px;
+  text-align: center;
+}
+
+.oracle-area h3 {
+  font-family: 'Cinzel', serif;
+  font-weight: 400;
+  color: var(--gold);
+  letter-spacing: 3px;
+  font-size: 17px;
+}
+
+.oracle-area p {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 10px;
+}
+
+.deck {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin: 35px auto;
+  flex-wrap: wrap;
+}
+
+.tarot-card {
+  width: 112px;
+  height: 170px;
+  border: 1px solid var(--gold);
+  border-radius: 7px;
+  background:
+    radial-gradient(ellipse at center, #492132 0%, #21151f 65%, #111014 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  box-shadow: 0 8px 25px #0008;
+}
+
+.tarot-card::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(194,164,107,.5);
+  border-radius: 4px;
+}
+
+.card-symbol {
+  color: var(--gold-light);
+  font-family: 'Cinzel', serif;
+  font-size: 35px;
+}
+
+.card-caption {
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 2px;
+  margin-top: 12px;
+}
+
+.primary-btn {
+  background: var(--burgundy);
+  color: var(--gold-light);
+  border: 1px solid var(--gold);
+  padding: 15px 35px;
+  border-radius: 5px;
+  font-family: 'Cinzel', serif;
+  letter-spacing: 2px;
+  font-size: 11px;
+  transition: .25s;
+}
+
+.primary-btn:hover {
+  background: #812b43;
+  box-shadow: 0 0 25px #681f324d;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  max-width: 850px;
+  margin: 25px auto;
+}
+
+.stat-card {
+  border: 1px solid var(--border);
+  background: var(--panel);
+  border-radius: 8px;
+  padding: 22px;
+  text-align: center;
+}
+
+.stat-card strong {
+  display: block;
+  font-family: 'Cinzel', serif;
+  color: var(--gold-light);
+  font-size: 25px;
+  font-weight: 400;
+}
+
+.stat-card span {
+  display: block;
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 8px;
+  letter-spacing: 1px;
+}
+
+.mobile-header {
+  display: none;
+}
+
+@media(max-width: 760px) {
+  .app {
+    display: block;
+  }
+
+  .sidebar {
+    display: none;
+  }
+
+  .mobile-header {
+    display: block;
+    background: #17151a;
+    border-bottom: 1px solid var(--border);
+    padding: 17px;
+  }
+
+  .mobile-header h1 {
+    font-family: 'Cinzel', serif;
+    color: var(--gold-light);
+    letter-spacing: 5px;
+    font-size: 23px;
+  }
+
+  .mobile-nav {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    margin-top: 15px;
+    padding-bottom: 4px;
+  }
+
+  .mobile-nav .nav-btn {
+    width: auto;
+    white-space: nowrap;
+    font-size: 11px;
+    padding: 9px;
+  }
+
+  .main {
+    padding: 22px 16px;
+  }
+
+  .hero {
+    padding: 55px 5px 35px;
+  }
+
+  .oracle-area {
+    padding: 30px 14px;
+  }
+
+  .tarot-card {
+    width: 85px;
+    height: 135px;
+  }
+
+  .stats {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="mobile-header">
+  <h1>ARCANA</h1>
+  <div class="mobile-nav" id="mobileNav"></div>
+</div>
+
+<div class="app">
+
+<aside class="sidebar">
+  <div class="brand">
+    <h1>ARCANA</h1>
+    <p>THE CINEMATIC ORACLE</p>
+  </div>
+
+  <div class="nav-label">MAIN MENU</div>
+  <div id="desktopNav"></div>
+
+  <div class="sidebar-footer">
+    THE CINEMATIC UNIVERSE<br>
+    Let fate choose your next film.
+  </div>
+</aside>
+
+<main class="main">
+
+  <div class="topbar">
+    <div class="breadcrumb">YOUR PERSONAL CINEMATIC UNIVERSE</div>
+    <div class="status">✦ THE ORACLE AWAITS</div>
+  </div>
+
+  <section class="hero">
+    <div class="ornament">☽ ✦ ☾</div>
+    <h2>What shall we watch?</h2>
+    <p>Somewhere in the deck lies your next cinematic experience.</p>
+    <div class="divider"></div>
+  </section>
+
+  <section class="oracle-area">
+    <h3>THE ORACLE</h3>
+    <p>Allow the cards to reveal your next film.</p>
+
+    <div class="deck">
+      <div class="tarot-card"><div class="card-symbol">☽</div></div>
+      <div class="tarot-card"><div class="card-symbol">✦</div></div>
+      <div class="tarot-card"><div class="card-symbol">☼</div></div>
+    </div>
+
+    <div class="card-caption">THE DECK IS WAITING</div>
+
+    <br><br>
+
+    <button class="primary-btn" onclick="alert('The Oracle will awaken in the next development phase.')">
+      ENTER THE ORACLE
+    </button>
+  </section>
+
+  <section class="stats">
+    <div class="stat-card">
+      <strong>—</strong>
+      <span>YOUR COLLECTION</span>
+    </div>
+
+    <div class="stat-card">
+      <strong>—</strong>
+      <span>TO BE WATCHED</span>
+    </div>
+
+    <div class="stat-card">
+      <strong>—</strong>
+      <span>ALREADY WATCHED</span>
+    </div>
+  </section>
+
+</main>
+</div>
+
+<script>
+const navigation = [
+  { icon: "✧", label: "The Oracle" },
+  { icon: "♧", label: "The Watchlist" },
+  { icon: "❖", label: "The Collection" },
+  { icon: "◈", label: "The Archive" },
+  { icon: "☷", label: "The Insights" },
+  { icon: "⌕", label: "The Discovery" },
+  { icon: "⚙", label: "The Sanctum" }
+];
+
+function renderNavigation(containerId) {
+  const container = document.getElementById(containerId);
+
+  navigation.forEach((item, index) => {
+    const button = document.createElement("button");
+    button.className = "nav-btn" + (index === 0 ? " active" : "");
+    button.innerHTML =
+      `<span class="nav-icon">${item.icon}</span>${item.label}`;
+
+    button.onclick = () => {
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.remove("active");
+      });
+
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        if (btn.textContent.trim() === item.label) {
+          btn.classList.add("active");
+        }
+      });
+    };
+
+    container.appendChild(button);
+  });
+}
+
+renderNavigation("desktopNav");
+renderNavigation("mobileNav");
+</script>
+
+</body>
+</html>
