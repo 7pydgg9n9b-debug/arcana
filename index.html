@@ -3,479 +3,572 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ARCANA — The Cinematic Oracle</title>
-
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=DM+Sans:wght@400;500;600&display=swap');
 
 :root {
-  --bg: #111014;
-  --panel: #19171d;
-  --panel2: #211d24;
-  --gold: #c2a46b;
-  --gold-light: #e2c98f;
-  --burgundy: #681f32;
-  --text: #e8e0d4;
-  --muted: #91878b;
-  --border: rgba(194,164,107,.22);
+  --bg:#111014;
+  --panel:#19171d;
+  --panel2:#211d24;
+  --gold:#c2a46b;
+  --light:#e2c98f;
+  --red:#681f32;
+  --text:#e8e0d4;
+  --muted:#91878b;
+  --border:rgba(194,164,107,.24);
 }
-
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: 'DM Sans', sans-serif;
-  min-height: 100vh;
-}
-
-button {
-  font: inherit;
-  cursor: pointer;
-}
-
-.app {
-  display: flex;
-  min-height: 100vh;
-}
-
-.sidebar {
-  width: 245px;
-  background: #17151a;
-  border-right: 1px solid var(--border);
-  padding: 32px 20px;
-  display: flex;
-  flex-direction: column;
-  flex-shrink: 0;
-}
-
-.brand {
-  text-align: center;
-  margin-bottom: 42px;
-}
-
-.brand h1 {
-  font-family: 'Cinzel', serif;
-  color: var(--gold-light);
-  letter-spacing: 6px;
-  font-size: 29px;
-}
-
-.brand p {
-  font-size: 9px;
-  letter-spacing: 3px;
-  color: var(--muted);
-  margin-top: 8px;
-}
-
-.nav-label {
-  font-size: 9px;
-  color: var(--muted);
-  letter-spacing: 2px;
-  margin: 20px 12px 12px;
-}
-
-.nav-btn {
-  width: 100%;
-  display: flex;
-  gap: 13px;
-  align-items: center;
-  border: 1px solid transparent;
-  color: var(--muted);
-  background: transparent;
-  padding: 13px 12px;
-  border-radius: 7px;
-  text-align: left;
-  font-size: 13px;
-  transition: .25s;
-  margin-bottom: 5px;
-}
-
-.nav-btn:hover,
-.nav-btn.active {
-  color: var(--gold-light);
-  background: rgba(194,164,107,.08);
-  border-color: var(--border);
-}
-
-.nav-icon {
-  width: 20px;
-  text-align: center;
-  font-size: 16px;
-}
-
-.sidebar-footer {
-  margin-top: auto;
-  padding: 18px 10px 0;
-  border-top: 1px solid var(--border);
-  color: var(--muted);
-  font-size: 10px;
-  line-height: 1.8;
-}
-
-.main {
-  flex: 1;
-  min-width: 0;
-  padding: 38px 5%;
-}
-
-.topbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-bottom: 24px;
-  border-bottom: 1px solid var(--border);
-}
-
-.breadcrumb {
-  color: var(--muted);
-  font-size: 11px;
-  letter-spacing: 2px;
-}
-
-.status {
-  font-size: 10px;
-  color: var(--gold);
-  letter-spacing: 1px;
-}
-
-.hero {
-  text-align: center;
-  padding: 75px 15px 55px;
-}
-
-.ornament {
-  color: var(--gold);
-  font-size: 25px;
-  margin-bottom: 20px;
-}
-
-.hero h2 {
-  font-family: 'Cinzel', serif;
-  font-size: clamp(27px, 4vw, 43px);
-  font-weight: 400;
-  color: var(--gold-light);
-  letter-spacing: 2px;
-}
-
-.hero p {
-  color: var(--muted);
-  font-size: 13px;
-  margin-top: 15px;
-  letter-spacing: 1px;
-}
-
-.divider {
-  width: 100px;
-  height: 1px;
-  background: var(--gold);
-  margin: 30px auto;
-  opacity: .5;
-}
-
-.oracle-area {
-  max-width: 850px;
-  margin: auto;
-  border: 1px solid var(--border);
-  background: linear-gradient(145deg, #1d1920, #141217);
-  border-radius: 12px;
-  padding: 38px 25px;
-  text-align: center;
-}
-
-.oracle-area h3 {
-  font-family: 'Cinzel', serif;
-  font-weight: 400;
-  color: var(--gold);
-  letter-spacing: 3px;
-  font-size: 17px;
-}
-
-.oracle-area p {
-  color: var(--muted);
-  font-size: 12px;
-  margin-top: 10px;
-}
-
-.deck {
-  display: flex;
-  justify-content: center;
-  gap: 18px;
-  margin: 35px auto;
-  flex-wrap: wrap;
-}
-
-.tarot-card {
-  width: 112px;
-  height: 170px;
-  border: 1px solid var(--gold);
-  border-radius: 7px;
-  background:
-    radial-gradient(ellipse at center, #492132 0%, #21151f 65%, #111014 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  box-shadow: 0 8px 25px #0008;
-}
-
-.tarot-card::before {
-  content: '';
-  position: absolute;
-  inset: 7px;
-  border: 1px solid rgba(194,164,107,.5);
-  border-radius: 4px;
-}
-
-.card-symbol {
-  color: var(--gold-light);
-  font-family: 'Cinzel', serif;
-  font-size: 35px;
-}
-
-.card-caption {
-  color: var(--muted);
-  font-size: 9px;
-  letter-spacing: 2px;
-  margin-top: 12px;
-}
-
-.primary-btn {
-  background: var(--burgundy);
-  color: var(--gold-light);
-  border: 1px solid var(--gold);
-  padding: 15px 35px;
-  border-radius: 5px;
-  font-family: 'Cinzel', serif;
-  letter-spacing: 2px;
-  font-size: 11px;
-  transition: .25s;
-}
-
-.primary-btn:hover {
-  background: #812b43;
-  box-shadow: 0 0 25px #681f324d;
-}
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 15px;
-  max-width: 850px;
-  margin: 25px auto;
-}
-
-.stat-card {
-  border: 1px solid var(--border);
-  background: var(--panel);
-  border-radius: 8px;
-  padding: 22px;
-  text-align: center;
-}
-
-.stat-card strong {
-  display: block;
-  font-family: 'Cinzel', serif;
-  color: var(--gold-light);
-  font-size: 25px;
-  font-weight: 400;
-}
-
-.stat-card span {
-  display: block;
-  font-size: 10px;
-  color: var(--muted);
-  margin-top: 8px;
-  letter-spacing: 1px;
-}
-
-.mobile-header {
-  display: none;
-}
-
-@media(max-width: 760px) {
-  .app {
-    display: block;
-  }
-
-  .sidebar {
-    display: none;
-  }
-
-  .mobile-header {
-    display: block;
-    background: #17151a;
-    border-bottom: 1px solid var(--border);
-    padding: 17px;
-  }
-
-  .mobile-header h1 {
-    font-family: 'Cinzel', serif;
-    color: var(--gold-light);
-    letter-spacing: 5px;
-    font-size: 23px;
-  }
-
-  .mobile-nav {
-    display: flex;
-    gap: 8px;
-    overflow-x: auto;
-    margin-top: 15px;
-    padding-bottom: 4px;
-  }
-
-  .mobile-nav .nav-btn {
-    width: auto;
-    white-space: nowrap;
-    font-size: 11px;
-    padding: 9px;
-  }
-
-  .main {
-    padding: 22px 16px;
-  }
-
-  .hero {
-    padding: 55px 5px 35px;
-  }
-
-  .oracle-area {
-    padding: 30px 14px;
-  }
-
-  .tarot-card {
-    width: 85px;
-    height: 135px;
-  }
-
-  .stats {
-    grid-template-columns: 1fr;
-  }
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{width:235px;background:#17151a;border-right:1px solid var(--border);padding:30px 17px;display:flex;flex-direction:column;flex-shrink:0}
+.brand{text-align:center;margin-bottom:38px}
+.brand h1,.mobile-header h1{font-family:'Cinzel',serif;color:var(--light);letter-spacing:6px;font-size:28px}
+.brand p{font-size:9px;letter-spacing:2px;color:var(--muted);margin-top:7px}
+.nav-label{font-size:9px;color:var(--muted);letter-spacing:2px;margin:18px 10px 12px}
+.nav-btn{width:100%;display:flex;gap:12px;align-items:center;border:1px solid transparent;color:var(--muted);background:transparent;padding:12px 10px;border-radius:6px;text-align:left;font-size:12px;margin-bottom:5px;transition:.2s}
+.nav-btn:hover,.nav-btn.active{color:var(--light);background:#c2a46b12;border-color:var(--border)}
+.nav-icon{width:20px;text-align:center;font-size:16px}
+.sidebar-footer{margin-top:auto;padding:18px 10px 0;border-top:1px solid var(--border);color:var(--muted);font-size:10px;line-height:1.8}
+.main{flex:1;min-width:0;padding:30px 4%}
+.mobile-header{display:none}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding-bottom:20px;border-bottom:1px solid var(--border);gap:10px}
+.breadcrumb{color:var(--muted);font-size:10px;letter-spacing:2px}
+.status-light{font-size:10px;color:var(--gold)}
+.page{display:none;padding-top:30px}
+.page.active{display:block}
+.page-heading{margin-bottom:25px}
+.page-heading h2{font-family:'Cinzel',serif;font-weight:400;color:var(--light);font-size:27px;letter-spacing:2px}
+.page-heading p{font-size:12px;color:var(--muted);margin-top:8px}
+.btn{background:var(--red);color:var(--light);border:1px solid var(--gold);padding:11px 18px;border-radius:5px;font-size:11px;letter-spacing:1px;transition:.2s}
+.btn:hover{background:#812b43}
+.btn-secondary{background:transparent;border:1px solid var(--border);color:var(--gold)}
+.btn-danger{background:transparent;border:1px solid #753344;color:#d78d9c}
+.toolbar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.search{flex:1;min-width:180px}
+input,select,textarea{width:100%;background:#211d24;border:1px solid var(--border);border-radius:5px;padding:12px;color:var(--text);outline:none;font-size:12px}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+input::placeholder,textarea::placeholder{color:#756d72}
+select option{background:#211d24}
+.filters{display:flex;gap:9px;flex-wrap:wrap}
+.filters select{width:auto;min-width:125px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:25px}
+.stat-card{background:var(--panel);border:1px solid var(--border);padding:18px;border-radius:7px;text-align:center}
+.stat-card strong{display:block;font-family:'Cinzel',serif;color:var(--light);font-size:25px;font-weight:400}
+.stat-card span{font-size:9px;color:var(--muted);letter-spacing:1px}
+.movie-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:18px}
+.movie-card{background:var(--panel);border:1px solid var(--border);border-radius:7px;overflow:hidden;transition:.2s}
+.movie-card:hover{transform:translateY(-3px);border-color:var(--gold)}
+.poster{height:220px;background:linear-gradient(145deg,#38212e,#17151a);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.poster img{width:100%;height:100%;object-fit:cover}
+.poster-placeholder{font-family:'Cinzel',serif;color:var(--gold);font-size:30px}
+.movie-info{padding:12px}
+.movie-info h3{font-family:'Cinzel',serif;font-size:13px;color:var(--light);line-height:1.5}
+.movie-meta{font-size:10px;color:var(--muted);margin-top:5px}
+.movie-status{display:inline-block;font-size:9px;color:var(--gold);border:1px solid var(--border);padding:4px 7px;margin-top:9px;border-radius:3px}
+.movie-actions{display:flex;gap:6px;margin-top:12px}
+.movie-actions button{flex:1;background:transparent;border:1px solid var(--border);color:var(--muted);padding:7px 3px;font-size:10px;border-radius:3px}
+.movie-actions button:hover{color:var(--gold);border-color:var(--gold)}
+.empty{text-align:center;padding:65px 15px;border:1px dashed var(--border);border-radius:8px;color:var(--muted)}
+.empty-symbol{font-size:35px;color:var(--gold);margin-bottom:15px}
+.empty h3{font-family:'Cinzel',serif;color:var(--light);font-weight:400;margin-bottom:8px}
+.empty p{font-size:12px;line-height:1.7}
+.modal{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:15px;z-index:20}
+.modal.open{display:flex}
+.modal-box{background:#19171d;border:1px solid var(--gold);border-radius:9px;width:100%;max-width:520px;max-height:90vh;overflow:auto;padding:25px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.modal-head h2{font-family:'Cinzel',serif;color:var(--light);font-weight:400;font-size:19px}
+.close{background:transparent;color:var(--muted);border:0;font-size:23px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.field{display:flex;flex-direction:column;gap:7px;margin-bottom:13px}
+.field label{font-size:10px;color:var(--gold);letter-spacing:1px}
+.full{grid-column:1/-1}
+.form-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:15px}
+.oracle-box{background:linear-gradient(145deg,#211921,#141217);border:1px solid var(--border);padding:35px 20px;border-radius:10px;text-align:center}
+.oracle-box h3{font-family:'Cinzel',serif;color:var(--gold);font-weight:400;letter-spacing:3px}
+.oracle-box p{font-size:12px;color:var(--muted);margin-top:10px}
+.deck{display:flex;justify-content:center;gap:15px;margin:35px 0;flex-wrap:wrap}
+.tarot-card{width:90px;height:140px;border:1px solid var(--gold);border-radius:6px;background:radial-gradient(ellipse,#492132,#21151f 70%,#111014);display:flex;align-items:center;justify-content:center;position:relative;box-shadow:0 8px 20px #0007}
+.tarot-card:before{content:'';position:absolute;inset:6px;border:1px solid #c2a46b88;border-radius:4px}
+.tarot-card span{font-family:'Cinzel',serif;color:var(--light);font-size:30px}
+.result{margin-top:20px;display:none;border-top:1px solid var(--border);padding-top:20px}
+.result img{width:110px;border-radius:5px;margin-bottom:12px}
+.result h3{font-family:'Cinzel',serif;color:var(--light)}
+.result p{font-size:11px;color:var(--muted);margin-top:7px}
+.discovery-note{padding:20px;border:1px solid var(--border);border-radius:7px;background:var(--panel);color:var(--muted);font-size:12px;line-height:1.8}
+.settings-card{padding:20px;border:1px solid var(--border);border-radius:7px;background:var(--panel);margin-bottom:15px}
+.settings-card h3{font-family:'Cinzel',serif;color:var(--gold);font-size:15px;font-weight:400;margin-bottom:10px}
+@keyframes shuffle{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-13px) rotate(-5deg)}75%{transform:translateY(8px) rotate(5deg)}}
+.shuffling .tarot-card{animation:shuffle .45s infinite}
+@media(max-width:760px){
+ .sidebar{display:none}
+ .mobile-header{display:block;background:#17151a;border-bottom:1px solid var(--border);padding:16px}
+ .mobile-header h1{font-size:23px}
+ .mobile-nav{display:flex;gap:5px;overflow-x:auto;margin-top:12px}
+ .mobile-nav .nav-btn{width:auto;white-space:nowrap;flex-shrink:0;font-size:10px;padding:9px}
+ .main{padding:20px 14px}
+ .topbar{align-items:flex-start}
+ .breadcrumb{font-size:9px}
+ .stats{gap:7px}
+ .stat-card{padding:13px 5px}
+ .stat-card strong{font-size:20px}
+ .stat-card span{font-size:8px}
+ .movie-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .poster{height:200px}
+ .form-grid{grid-template-columns:1fr}
+ .full{grid-column:auto}
+ .page-heading h2{font-size:23px}
 }
 </style>
 </head>
-
 <body>
 
 <div class="mobile-header">
-  <h1>ARCANA</h1>
-  <div class="mobile-nav" id="mobileNav"></div>
+<h1>ARCANA</h1>
+<div class="mobile-nav" id="mobileNav"></div>
 </div>
 
 <div class="app">
-
 <aside class="sidebar">
-  <div class="brand">
-    <h1>ARCANA</h1>
-    <p>THE CINEMATIC ORACLE</p>
-  </div>
-
-  <div class="nav-label">MAIN MENU</div>
-  <div id="desktopNav"></div>
-
-  <div class="sidebar-footer">
-    THE CINEMATIC UNIVERSE<br>
-    Let fate choose your next film.
-  </div>
+ <div class="brand"><h1>ARCANA</h1><p>THE CINEMATIC ORACLE</p></div>
+ <div class="nav-label">MAIN MENU</div>
+ <div id="desktopNav"></div>
+ <div class="sidebar-footer">THE CINEMATIC UNIVERSE<br>Let fate choose your next film.</div>
 </aside>
 
 <main class="main">
+<div class="topbar">
+ <div class="breadcrumb">YOUR PERSONAL CINEMATIC UNIVERSE</div>
+ <div class="status-light">✦ THE ORACLE AWAITS</div>
+</div>
 
-  <div class="topbar">
-    <div class="breadcrumb">YOUR PERSONAL CINEMATIC UNIVERSE</div>
-    <div class="status">✦ THE ORACLE AWAITS</div>
+<section class="page active" id="oracle">
+ <div class="page-heading" style="text-align:center;padding:35px 0">
+  <div style="color:var(--gold);font-size:25px">☽ ✦ ☾</div>
+  <h2 style="font-size:clamp(25px,4vw,40px);margin-top:20px">What shall we watch?</h2>
+  <p style="color:var(--muted);margin-top:12px;font-size:12px">Somewhere in the deck lies your next cinematic experience.</p>
+ </div>
+ <div class="oracle-box" id="oracleBox">
+  <h3>THE ORACLE</h3>
+  <p>Allow the cards to reveal your next film.</p>
+  <div class="deck" id="deck">
+   <div class="tarot-card"><span>☽</span></div>
+   <div class="tarot-card"><span>✦</span></div>
+   <div class="tarot-card"><span>☼</span></div>
   </div>
+  <button class="btn" onclick="drawMovie()">DRAW YOUR FATE</button>
+  <div class="result" id="oracleResult"></div>
+ </div>
+ <div class="stats" style="margin-top:22px">
+  <div class="stat-card"><strong id="totalCount">0</strong><span>YOUR COLLECTION</span></div>
+  <div class="stat-card"><strong id="plannedCount">0</strong><span>TO BE WATCHED</span></div>
+  <div class="stat-card"><strong id="watchedCount">0</strong><span>ALREADY WATCHED</span></div>
+ </div>
+</section>
 
-  <section class="hero">
-    <div class="ornament">☽ ✦ ☾</div>
-    <h2>What shall we watch?</h2>
-    <p>Somewhere in the deck lies your next cinematic experience.</p>
-    <div class="divider"></div>
-  </section>
+<section class="page" id="watchlist">
+ <div class="page-heading"><h2>THE WATCHLIST</h2><p>Films awaiting their moment on your screen.</p></div>
+ <div class="toolbar">
+  <input class="search" id="watchSearch" placeholder="Search your watchlist..." oninput="renderMovies()">
+  <button class="btn" onclick="openAdd()">+ ADD MOVIE</button>
+ </div>
+ <div class="filters">
+  <select id="watchGenre" onchange="renderMovies()"><option value="">All genres</option></select>
+  <select id="watchSort" onchange="renderMovies()">
+   <option value="newest">Recently added</option>
+   <option value="oldest">Oldest added</option>
+   <option value="title">Title A–Z</option>
+   <option value="priority">Priority</option>
+  </select>
+ </div>
+ <div style="height:18px"></div>
+ <div class="movie-grid" id="watchGrid"></div>
+</section>
 
-  <section class="oracle-area">
-    <h3>THE ORACLE</h3>
-    <p>Allow the cards to reveal your next film.</p>
+<section class="page" id="collection">
+ <div class="page-heading"><h2>THE COLLECTION</h2><p>Your complete personal movie inventory.</p></div>
+ <div class="toolbar">
+  <input class="search" id="collectionSearch" placeholder="Search all movies..." oninput="renderMovies()">
+  <button class="btn" onclick="openAdd()">+ ADD MOVIE</button>
+ </div>
+ <div class="filters">
+  <select id="collectionStatus" onchange="renderMovies()">
+   <option value="">All statuses</option>
+   <option value="planned">Planned</option>
+   <option value="watching">Watching</option>
+   <option value="watched">Watched</option>
+   <option value="dropped">Dropped</option>
+  </select>
+ </div>
+ <div style="height:18px"></div>
+ <div class="movie-grid" id="collectionGrid"></div>
+</section>
 
-    <div class="deck">
-      <div class="tarot-card"><div class="card-symbol">☽</div></div>
-      <div class="tarot-card"><div class="card-symbol">✦</div></div>
-      <div class="tarot-card"><div class="card-symbol">☼</div></div>
-    </div>
+<section class="page" id="archive">
+ <div class="page-heading"><h2>THE ARCHIVE</h2><p>Movies you have already experienced.</p></div>
+ <div class="movie-grid" id="archiveGrid"></div>
+</section>
 
-    <div class="card-caption">THE DECK IS WAITING</div>
+<section class="page" id="insights">
+ <div class="page-heading"><h2>THE INSIGHTS</h2><p>A view of your cinematic collection.</p></div>
+ <div class="stats">
+  <div class="stat-card"><strong id="insTotal">0</strong><span>TOTAL MOVIES</span></div>
+  <div class="stat-card"><strong id="insPlanned">0</strong><span>PLANNED</span></div>
+  <div class="stat-card"><strong id="insWatched">0</strong><span>WATCHED</span></div>
+ </div>
+ <div class="settings-card"><h3>GENRE DISTRIBUTION</h3><div id="genreStats" style="font-size:12px;color:var(--muted)">No movies added yet.</div></div>
+</section>
 
-    <br><br>
+<section class="page" id="discovery">
+ <div class="page-heading"><h2>THE DISCOVERY</h2><p>Discover films and bring them into your collection.</p></div>
+ <div class="discovery-note">
+  TMDB integration will be connected in the next development step. You will be able to search for films, retrieve their posters and metadata, and add them directly to ARCANA.
+  <br><br>
+  For now, use the manual movie-entry function in your Watchlist or Collection.
+ </div>
+</section>
 
-    <button class="primary-btn" onclick="alert('The Oracle will awaken in the next development phase.')">
-      ENTER THE ORACLE
-    </button>
-  </section>
-
-  <section class="stats">
-    <div class="stat-card">
-      <strong>—</strong>
-      <span>YOUR COLLECTION</span>
-    </div>
-
-    <div class="stat-card">
-      <strong>—</strong>
-      <span>TO BE WATCHED</span>
-    </div>
-
-    <div class="stat-card">
-      <strong>—</strong>
-      <span>ALREADY WATCHED</span>
-    </div>
-  </section>
-
+<section class="page" id="sanctum">
+ <div class="page-heading"><h2>THE SANCTUM</h2><p>Manage your collection and personal settings.</p></div>
+ <div class="settings-card">
+  <h3>YOUR DATABASE</h3>
+  <p style="font-size:12px;color:var(--muted);margin-bottom:15px">Export your collection as a JSON backup or restore a previous backup.</p>
+  <button class="btn" onclick="exportData()">EXPORT DATABASE</button>
+  <label class="btn btn-secondary" style="display:inline-block;margin-left:7px;cursor:pointer">
+   IMPORT DATABASE
+   <input type="file" accept=".json" onchange="importData(event)" style="display:none">
+  </label>
+ </div>
+ <div class="settings-card">
+  <h3>DATA MANAGEMENT</h3>
+  <p style="font-size:12px;color:var(--muted);margin-bottom:15px">Your data is saved in this browser.</p>
+  <button class="btn btn-danger" onclick="clearDatabase()">CLEAR ALL MOVIES</button>
+ </div>
+</section>
 </main>
 </div>
 
+<div class="modal" id="movieModal">
+<div class="modal-box">
+ <div class="modal-head">
+  <h2 id="modalTitle">ADD A MOVIE</h2>
+  <button class="close" onclick="closeModal()">×</button>
+ </div>
+ <form id="movieForm" onsubmit="saveMovie(event)">
+  <input type="hidden" id="editId">
+  <div class="form-grid">
+   <div class="field full"><label>MOVIE TITLE *</label><input id="title" required placeholder="Enter movie title"></div>
+   <div class="field"><label>RELEASE YEAR</label><input id="year" type="number" min="1888" max="2100" placeholder="2026"></div>
+   <div class="field"><label>RUNTIME (MINUTES)</label><input id="runtime" type="number" min="1" placeholder="120"></div>
+   <div class="field"><label>GENRE</label><input id="genre" placeholder="Horror, Thriller"></div>
+   <div class="field"><label>PRIORITY</label>
+    <select id="priority"><option value="medium">Medium</option><option value="high">High</option><option value="low">Low</option></select>
+   </div>
+   <div class="field"><label>STATUS</label>
+    <select id="movieStatus">
+     <option value="planned">Planned</option>
+     <option value="watching">Watching</option>
+     <option value="watched">Watched</option>
+     <option value="dropped">Dropped</option>
+    </select>
+   </div>
+   <div class="field"><label>POSTER IMAGE URL</label><input id="poster" type="url" placeholder="https://..."></div>
+   <div class="field full"><label>MOVIE OVERVIEW</label><textarea id="overview" rows="3" placeholder="Optional synopsis..."></textarea></div>
+  </div>
+  <div class="form-actions">
+   <button type="button" class="btn btn-secondary" onclick="closeModal()">CANCEL</button>
+   <button type="submit" class="btn">SAVE MOVIE</button>
+  </div>
+ </form>
+</div>
+</div>
+
 <script>
-const navigation = [
-  { icon: "✧", label: "The Oracle" },
-  { icon: "♧", label: "The Watchlist" },
-  { icon: "❖", label: "The Collection" },
-  { icon: "◈", label: "The Archive" },
-  { icon: "☷", label: "The Insights" },
-  { icon: "⌕", label: "The Discovery" },
-  { icon: "⚙", label: "The Sanctum" }
+const navItems=[
+ {id:'oracle',icon:'✧',name:'The Oracle'},
+ {id:'watchlist',icon:'♧',name:'The Watchlist'},
+ {id:'collection',icon:'❖',name:'The Collection'},
+ {id:'archive',icon:'◈',name:'The Archive'},
+ {id:'insights',icon:'☷',name:'The Insights'},
+ {id:'discovery',icon:'⌕',name:'The Discovery'},
+ {id:'sanctum',icon:'⚙',name:'The Sanctum'}
 ];
 
-function renderNavigation(containerId) {
-  const container = document.getElementById(containerId);
+let movies=JSON.parse(localStorage.getItem('arcana_movies')||'[]');
 
-  navigation.forEach((item, index) => {
-    const button = document.createElement("button");
-    button.className = "nav-btn" + (index === 0 ? " active" : "");
-    button.innerHTML =
-      `<span class="nav-icon">${item.icon}</span>${item.label}`;
-
-    button.onclick = () => {
-      document.querySelectorAll(".nav-btn").forEach(btn => {
-        btn.classList.remove("active");
-      });
-
-      document.querySelectorAll(".nav-btn").forEach(btn => {
-        if (btn.textContent.trim() === item.label) {
-          btn.classList.add("active");
-        }
-      });
-    };
-
-    container.appendChild(button);
-  });
+function saveDatabase(){
+ localStorage.setItem('arcana_movies',JSON.stringify(movies));
+ updateStats();
 }
 
-renderNavigation("desktopNav");
-renderNavigation("mobileNav");
-</script>
+function navigate(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('.nav-btn').forEach(b=>{
+  b.classList.toggle('active',b.dataset.page===id);
+ });
+ renderMovies();
+ updateStats();
+ window.scrollTo(0,0);
+}
 
+function buildNav(target){
+ const el=document.getElementById(target);
+ navItems.forEach(item=>{
+  const b=document.createElement('button');
+  b.className='nav-btn';
+  b.dataset.page=item.id;
+  b.innerHTML=`<span class="nav-icon">${item.icon}</span>${item.name}`;
+  b.onclick=()=>navigate(item.id);
+  el.appendChild(b);
+ });
+}
+buildNav('desktopNav');
+buildNav('mobileNav');
+navigate('oracle');
+
+function openAdd(){
+ document.getElementById('movieForm').reset();
+ document.getElementById('editId').value='';
+ document.getElementById('modalTitle').textContent='ADD A MOVIE';
+ document.getElementById('movieModal').classList.add('open');
+}
+
+function closeModal(){
+ document.getElementById('movieModal').classList.remove('open');
+}
+
+function saveMovie(e){
+ e.preventDefault();
+ const id=document.getElementById('editId').value;
+ const data={
+  id:id||('arcana-'+Date.now()+'-'+Math.random().toString(36).slice(2,7)),
+  title:document.getElementById('title').value.trim(),
+  year:document.getElementById('year').value,
+  runtime:document.getElementById('runtime').value,
+  genre:document.getElementById('genre').value.trim(),
+  priority:document.getElementById('priority').value,
+  status:document.getElementById('movieStatus').value,
+  poster:document.getElementById('poster').value.trim(),
+  overview:document.getElementById('overview').value.trim(),
+  added:id?(movies.find(m=>m.id===id)?.added||new Date().toISOString()):new Date().toISOString()
+ };
+ if(id){
+  movies=movies.map(m=>m.id===id?data:m);
+ }else{
+  const duplicate=movies.some(m=>m.title.toLowerCase()===data.title.toLowerCase()&&m.year===data.year);
+  if(duplicate){
+   alert('This movie is already in your collection.');
+   return;
+  }
+  movies.push(data);
+ }
+ saveDatabase();
+ closeModal();
+ renderMovies();
+}
+
+function editMovie(id){
+ const m=movies.find(x=>x.id===id);
+ if(!m)return;
+ document.getElementById('editId').value=m.id;
+ document.getElementById('title').value=m.title;
+ document.getElementById('year').value=m.year||'';
+ document.getElementById('runtime').value=m.runtime||'';
+ document.getElementById('genre').value=m.genre||'';
+ document.getElementById('priority').value=m.priority||'medium';
+ document.getElementById('movieStatus').value=m.status||'planned';
+ document.getElementById('poster').value=m.poster||'';
+ document.getElementById('overview').value=m.overview||'';
+ document.getElementById('modalTitle').textContent='EDIT MOVIE';
+ document.getElementById('movieModal').classList.add('open');
+}
+
+function deleteMovie(id){
+ if(!confirm('Remove this movie from ARCANA?'))return;
+ movies=movies.filter(m=>m.id!==id);
+ saveDatabase();
+ renderMovies();
+}
+
+function changeStatus(id,status){
+ movies=movies.map(m=>m.id===id?{...m,status}:m);
+ saveDatabase();
+ renderMovies();
+}
+
+function cardHTML(m){
+ const poster=m.poster
+ ?`<img src="${escapeHTML(m.poster)}" alt="${escapeHTML(m.title)} poster" onerror="this.parentElement.innerHTML='<div class=poster-placeholder>✧</div>'">`
+ :`<div class="poster-placeholder">✧</div>`;
+ return `<article class="movie-card">
+  <div class="poster">${poster}</div>
+  <div class="movie-info">
+   <h3>${escapeHTML(m.title)}</h3>
+   <div class="movie-meta">${escapeHTML(m.year||'Year unknown')} · ${escapeHTML(m.genre||'Uncategorized')}</div>
+   <div class="movie-status">${escapeHTML(m.status.toUpperCase())}</div>
+   <div class="movie-actions">
+    <button onclick="editMovie('${m.id}')">EDIT</button>
+    <button onclick="deleteMovie('${m.id}')">DELETE</button>
+   </div>
+   <select style="margin-top:8px;padding:7px;font-size:10px" onchange="changeStatus('${m.id}',this.value)">
+    <option value="planned" ${m.status==='planned'?'selected':''}>Planned</option>
+    <option value="watching" ${m.status==='watching'?'selected':''}>Watching</option>
+    <option value="watched" ${m.status==='watched'?'selected':''}>Watched</option>
+    <option value="dropped" ${m.status==='dropped'?'selected':''}>Dropped</option>
+   </select>
+  </div>
+ </article>`;
+}
+
+function escapeHTML(value){
+ return String(value??'').replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ }[c]));
+}
+
+function emptyHTML(title,message){
+ return `<div class="empty" style="grid-column:1/-1">
+ <div class="empty-symbol">☽ ✦ ☾</div><h3>${title}</h3><p>${message}</p></div>`;
+}
+
+function renderGrid(elId,list,title,message){
+ document.getElementById(elId).innerHTML=list.length
+ ?list.map(cardHTML).join('')
+ :emptyHTML(title,message);
+}
+
+function renderMovies(){
+ const planned=movies.filter(m=>m.status==='planned');
+ const watchSearch=(document.getElementById('watchSearch')?.value||'').toLowerCase();
+ const collectionSearch=(document.getElementById('collectionSearch')?.value||'').toLowerCase();
+ const watchGenre=document.getElementById('watchGenre')?.value||'';
+ const collectionStatus=document.getElementById('collectionStatus')?.value||'';
+ const watchSort=document.getElementById('watchSort')?.value||'newest';
+
+ let watch=planned.filter(m=>
+  m.title.toLowerCase().includes(watchSearch)&&
+  (!watchGenre||m.genre.split(',').map(g=>g.trim()).includes(watchGenre))
+ );
+
+ watch.sort((a,b)=>{
+  if(watchSort==='title')return a.title.localeCompare(b.title);
+  if(watchSort==='oldest')return new Date(a.added)-new Date(b.added);
+  if(watchSort==='priority'){
+   const p={high:0,medium:1,low:2};
+   return p[a.priority]-p[b.priority];
+  }
+  return new Date(b.added)-new Date(a.added);
+ });
+
+ const all=movies.filter(m=>
+  m.title.toLowerCase().includes(collectionSearch)&&
+  (!collectionStatus||m.status===collectionStatus)
+ );
+
+ renderGrid('watchGrid',watch,'Your watchlist is empty','Add a movie to begin building your cinematic journey.');
+ renderGrid('collectionGrid',all,'Your collection awaits','Add your first movie to ARCANA.');
+ renderGrid('archiveGrid',movies.filter(m=>m.status==='watched'),'The archive is empty','Movies marked as watched will appear here.');
+
+ const genres=[...new Set(movies.flatMap(m=>m.genre.split(',').map(g=>g.trim()).filter(Boolean)))].sort();
+ const select=document.getElementById('watchGenre');
+ if(select){
+  const previous=select.value;
+  select.innerHTML='<option value="">All genres</option>'+genres.map(g=>`<option value="${escapeHTML(g)}">${escapeHTML(g)}</option>`).join('');
+  select.value=genres.includes(previous)?previous:'';
+ }
+
+ updateStats();
+}
+
+function updateStats(){
+ const total=movies.length;
+ const planned=movies.filter(m=>m.status==='planned').length;
+ const watched=movies.filter(m=>m.status==='watched').length;
+ ['totalCount','insTotal'].forEach(id=>document.getElementById(id).textContent=total);
+ ['plannedCount','insPlanned'].forEach(id=>document.getElementById(id).textContent=planned);
+ ['watchedCount','insWatched'].forEach(id=>document.getElementById(id).textContent=watched);
+
+ const counts={};
+ movies.forEach(m=>{
+  m.genre.split(',').map(g=>g.trim()).filter(Boolean).forEach(g=>{
+   counts[g]=(counts[g]||0)+1;
+  });
+ });
+ const entries=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+ document.getElementById('genreStats').innerHTML=entries.length
+ ?entries.map(([g,n])=>`<p style="padding:7px 0;border-bottom:1px solid var(--border)">${escapeHTML(g)} <span style="float:right;color:var(--gold)">${n}</span></p>`).join('')
+ :'No movies added yet.';
+}
+
+function drawMovie(){
+ const eligible=movies.filter(m=>m.status==='planned');
+ const result=document.getElementById('oracleResult');
+ if(!eligible.length){
+  result.style.display='block';
+  result.innerHTML='<h3>The deck is silent.</h3><p>Add planned movies to your Watchlist before drawing your fate.</p>';
+  return;
+ }
+ const box=document.getElementById('oracleBox');
+ box.classList.add('shuffling');
+ result.style.display='none';
+ setTimeout(()=>{
+  box.classList.remove('shuffling');
+  const m=eligible[Math.floor(Math.random()*eligible.length)];
+  result.style.display='block';
+  result.innerHTML=`
+   ${m.poster?`<img src="${escapeHTML(m.poster)}" alt="Movie poster">`:''}
+   <h3>${escapeHTML(m.title)}</h3>
+   <p>${escapeHTML(m.year||'Year unknown')} · ${escapeHTML(m.genre||'Uncategorized')} · ${m.runtime?escapeHTML(m.runtime)+' min':'Runtime unknown'}</p>
+   <p>${escapeHTML(m.overview||'Your next cinematic experience awaits.')}</p>
+   <br>
+   <button class="btn" onclick="changeStatus('${m.id}','watching');navigate('collection')">WATCH THIS</button>
+   <button class="btn btn-secondary" onclick="drawMovie()">DRAW AGAIN</button>`;
+ },1200);
+}
+
+function exportData(){
+ const blob=new Blob([JSON.stringify(movies,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+ a.href=url;a.download='arcana-backup.json';a.click();
+ URL.revokeObjectURL(url);
+}
+
+function importData(e){
+ const file=e.target.files[0];
+ if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const data=JSON.parse(reader.result);
+   if(!Array.isArray(data)||!data.every(m=>m.id&&m.title&&m.status)){
+    throw new Error('Invalid database format');
+   }
+   if(confirm('Replace your current collection with this backup?')){
+    movies=data;
+    saveDatabase();
+    renderMovies();
+    alert('Database restored successfully.');
+   }
+  }catch(error){alert('Unable to import this backup.');}
+ };
+ reader.readAsText(file);
+ e.target.value='';
+}
+
+function clearDatabase(){
+ if(!confirm('This will permanently clear all ARCANA movies in this browser. Export a backup first if needed. Continue?'))return;
+ movies=[];
+ saveDatabase();
+ renderMovies();
+}
+
+renderMovies();
+updateStats();
+</script>
 </body>
 </html>
