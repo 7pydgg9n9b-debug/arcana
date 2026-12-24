@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARCANA — The Cinematic Oracle | V3</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=DM+Sans:wght@400;500;600&display=swap');
+
+:root{
+--bg:#111014;--side:#17151a;--panel:#1b181f;--panel2:#252029;
+--gold:#c2a46b;--light:#e2c98f;--red:#681f32;
+--text:#e8e0d4;--muted:#91878b;--border:rgba(194,164,107,.23);
+--sidebar:250px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{min-height:100vh}
+.sidebar{
+position:fixed;inset:0 auto 0 0;width:var(--sidebar);
+background:var(--side);border-right:1px solid var(--border);
+padding:27px 17px;display:flex;flex-direction:column;
+z-index:10;transition:width .25s;overflow:hidden
+}
+.brand{text-align:center;margin-bottom:38px;white-space:nowrap}
+.brand h1,.mobile-brand{
+font-family:'Cinzel',serif;color:var(--light);
+letter-spacing:6px;font-size:29px
+}
+.brand p{font-size:9px;letter-spacing:2px;color:var(--muted);margin-top:7px}
+.nav-label{font-size:9px;color:var(--muted);letter-spacing:2px;margin:15px 10px}
+.nav-btn{
+width:100%;display:flex;align-items:center;gap:13px;
+background:transparent;color:var(--muted);border:1px solid transparent;
+padding:13px 10px;border-radius:6px;margin-bottom:5px;
+text-align:left;white-space:nowrap;font-size:12px;transition:.2s
+}
+.nav-btn:hover,.nav-btn.active{
+color:var(--light);background:#c2a46b12;border-color:var(--border)
+}
+.nav-icon{width:21px;min-width:21px;text-align:center;font-size:17px}
+.sidebar-footer{
+margin-top:auto;border-top:1px solid var(--border);
+padding:17px 10px 0;color:var(--muted);font-size:9px;line-height:1.8;
+white-space:nowrap
+}
+.collapse-btn{
+position:absolute;right:12px;top:18px;background:transparent;
+border:1px solid var(--border);color:var(--gold);
+border-radius:5px;width:29px;height:29px
+}
+.app.collapsed{--sidebar:76px}
+.app.collapsed .brand h1{font-size:0;letter-spacing:0}
+.app.collapsed .brand h1:after{content:"A";font-size:28px}
+.app.collapsed .brand p,.app.collapsed .nav-label,
+.app.collapsed .nav-text,.app.collapsed .sidebar-footer{display:none}
+.app.collapsed .nav-btn{justify-content:center;padding:13px 0}
+.app.collapsed .nav-icon{font-size:19px}
+.main{
+margin-left:var(--sidebar);height:100vh;overflow-y:auto;
+padding:0 4%;transition:margin-left .25s
+}
+.topbar{
+position:sticky;top:0;z-index:5;background:#111014ed;
+backdrop-filter:blur(12px);display:flex;justify-content:space-between;
+align-items:center;padding:22px 0;border-bottom:1px solid var(--border);
+gap:10px
+}
+.breadcrumb{font-size:10px;letter-spacing:2px;color:var(--muted)}
+.status-light{font-size:10px;color:var(--gold)}
+.page{display:none;padding:32px 0 65px}
+.page.active{display:block}
+.page-heading{margin-bottom:25px}
+.page-heading h2{
+font-family:'Cinzel',serif;font-size:27px;font-weight:400;
+color:var(--light);letter-spacing:2px
+}
+.page-heading p{font-size:12px;color:var(--muted);margin-top:9px}
+.btn{
+background:var(--red);color:var(--light);border:1px solid var(--gold);
+padding:11px 18px;border-radius:5px;font-size:10px;letter-spacing:1px;
+transition:.2s
+}
+.btn:hover{background:#812b43}
+.btn-outline{background:transparent;color:var(--gold);border:1px solid var(--border)}
+.btn-small{padding:7px 10px;font-size:9px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+input,select{
+background:var(--panel2);color:var(--text);
+border:1px solid var(--border);padding:12px;
+border-radius:5px;outline:none;font-size:12px;min-width:0
+}
+input:focus,select:focus{border-color:var(--gold)}
+input::placeholder{color:#81777d}
+.search-input{flex:1;min-width:180px}
+.filters{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:20px}
+.filters select{min-width:130px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:25px}
+.stat{
+background:var(--panel);border:1px solid var(--border);
+padding:18px;border-radius:7px;text-align:center
+}
+.stat strong{display:block;color:var(--light);font:25px 'Cinzel',serif}
+.stat span{font-size:9px;color:var(--muted);letter-spacing:1px}
+.movie-grid{
+display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));
+grid-auto-rows:1fr;align-items:stretch;gap:17px
+}
+.movie-card{
+background:var(--panel);border:1px solid var(--border);border-radius:7px;
+overflow:hidden;min-width:0;display:flex;flex-direction:column;height:100%
+}
+.poster{
+height:225px;flex:0 0 225px;background:linear-gradient(145deg,#38212e,#17151a);
+display:flex;align-items:center;justify-content:center;overflow:hidden
+}
+.poster img{width:100%;height:100%;object-fit:cover}
+.poster-placeholder{font:32px 'Cinzel',serif;color:var(--gold)}
+.movie-info{padding:12px;display:flex;flex-direction:column;flex:1;min-height:150px}
+.movie-info h3{
+font:13px/1.5 'Cinzel',serif;color:var(--light);
+min-height:39px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden
+}
+.movie-meta{
+font-size:10px;color:var(--muted);margin-top:5px;line-height:1.6;
+display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+min-height:16px
+}
+.movie-actions{display:flex;gap:6px;margin-top:auto;padding-top:12px;flex-wrap:wrap}
+.movie-actions button{background:transparent;border:1px solid var(--border);color:var(--gold);padding:7px 9px;font-size:9px;border-radius:3px}
+.movie-actions button:hover{border-color:var(--gold)}
+.empty{
+text-align:center;padding:60px 15px;border:1px dashed var(--border);
+border-radius:8px;color:var(--muted);grid-column:1/-1
+}
+.empty-symbol{font-size:32px;color:var(--gold);margin-bottom:15px}
+.empty h3{font:17px 'Cinzel',serif;color:var(--light);margin-bottom:9px}
+.empty p{font-size:12px;line-height:1.7}
+.hero{text-align:center;padding:35px 10px 40px}
+.hero-symbol{font-size:25px;color:var(--gold);margin-bottom:17px}
+.hero h2{font:clamp(27px,4vw,41px) 'Cinzel',serif;color:var(--light)}
+.hero p{font-size:12px;color:var(--muted);margin-top:13px}
+.divider{width:100px;height:1px;background:var(--gold);margin:28px auto;opacity:.5}
+.oracle-box{
+max-width:900px;margin:auto;padding:35px 20px;text-align:center;
+border:1px solid var(--border);border-radius:10px;
+background:linear-gradient(145deg,#211921,#141217)
+}
+.oracle-box h3{font:20px 'Cinzel',serif;letter-spacing:3px;color:var(--gold)}
+.oracle-box>p{font-size:12px;color:var(--muted);margin-top:10px}
+.deck{display:flex;justify-content:center;gap:17px;flex-wrap:wrap;margin:32px 0}
+.tarot-card{
+width:100px;height:155px;border:1px solid var(--gold);border-radius:6px;
+background:radial-gradient(ellipse,#492132,#21151f 70%,#111014);
+display:flex;align-items:center;justify-content:center;position:relative
+}
+.tarot-card:before{content:"";position:absolute;inset:6px;border:1px solid #c2a46b88}
+.tarot-card span{font:32px 'Cinzel',serif;color:var(--light)}
+@keyframes shuffle{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-13px) rotate(5deg)}}
+.shuffling .tarot-card{animation:shuffle .4s infinite}
+.oracle-result{display:none;border-top:1px solid var(--border);padding-top:22px;margin-top:25px}
+.oracle-result img{width:125px;border-radius:5px;margin-bottom:12px}
+.oracle-result h3{font:19px 'Cinzel',serif;color:var(--light)}
+.oracle-result p{font-size:11px;color:var(--muted);margin:8px}
+.result-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:15px}
+.modal{position:fixed;inset:0;background:#000b;z-index:30;display:none;align-items:center;justify-content:center;padding:15px}
+.modal.open{display:flex}
+.modal-box{width:100%;max-width:570px;max-height:90vh;overflow:auto;background:var(--side);border:1px solid var(--gold);border-radius:9px;padding:23px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal-head h2{font:19px 'Cinzel',serif;color:var(--light)}
+.close{background:none;border:0;color:var(--muted);font-size:25px}
+.field{margin-bottom:15px}
+.field label{display:block;color:var(--gold);font-size:10px;letter-spacing:1px;margin-bottom:8px}
+.field input{width:100%}
+.result-list{display:flex;flex-direction:column;gap:10px;margin-top:15px}
+.search-result{
+display:flex;gap:13px;padding:10px;background:var(--panel);
+border:1px solid var(--border);border-radius:6px;align-items:center
+}
+.search-result img{width:57px;height:85px;object-fit:cover;border-radius:3px;background:var(--panel2)}
+.search-result-info{flex:1;min-width:0}
+.search-result-info h3{font:13px 'Cinzel',serif;color:var(--light)}
+.search-result-info p{font-size:10px;color:var(--muted);margin-top:6px}
+.search-result button{flex-shrink:0}
+.notice{font-size:11px;color:var(--muted);line-height:1.7;margin:12px 0}
+.settings-card{padding:20px;border:1px solid var(--border);border-radius:7px;background:var(--panel);margin-bottom:15px}
+.settings-card h3{font:15px 'Cinzel',serif;color:var(--gold);margin-bottom:12px}
+.form-actions{display:flex;justify-content:flex-end;gap:8px}
+
+/* THE SEER — crystal apparition and the Fates' golden threads */
+.seer-section{margin-top:28px;padding:30px 22px 34px;border:1px solid var(--border);border-radius:10px;background:radial-gradient(ellipse at 50% 0%,#3a202d 0%,#1a161e 48%,#141217 100%);text-align:center;overflow:hidden}
+.seer-heading h3{font:clamp(24px,4vw,34px) 'Cinzel',serif;color:var(--light);letter-spacing:3px;margin-top:8px}
+.seer-heading p{font-size:12px;color:var(--muted);margin:10px auto 0;max-width:510px;line-height:1.7}
+.seer-kicker,.fates-intro{font-size:9px;letter-spacing:2px;color:var(--gold)}
+.seer-orb-wrap{display:flex;justify-content:center;padding:24px 0 8px}
+.seer-orb{width:174px;height:174px;border-radius:50%;position:relative;overflow:hidden;border:1px solid #d8bd83a8;background:radial-gradient(circle at 36% 28%,#b78d9a 0%,#654052 13%,#382439 37%,#17131e 72%);box-shadow:0 0 20px #b68a9a35,inset -15px -18px 30px #08070c,inset 8px 8px 25px #e6c4d044;display:flex;align-items:center;justify-content:center}
+.seer-orb:before{content:"";position:absolute;inset:9px;border:1px solid #d8bd8355;border-radius:50%}
+.orb-glow{position:absolute;width:100px;height:100px;border-radius:50%;background:#e2c98f26;filter:blur(24px);animation:orbPulse 3s ease-in-out infinite}
+.orb-mist{position:absolute;width:90px;height:42px;border-radius:50%;background:#b99bab55;filter:blur(16px);transform:rotate(-30deg);animation:mistDrift 6s ease-in-out infinite alternate}
+.mist-one{top:42px;left:15px}.mist-two{right:5px;bottom:42px;background:#9b718f55;animation-delay:-3s}
+.orb-star{position:relative;color:#f0d9a2;font:45px 'Cinzel',serif;text-shadow:0 0 18px #f3dca0;animation:orbPulse 3s ease-in-out infinite}
+.orb-caption{position:absolute;bottom:29px;font-size:8px;letter-spacing:3px;color:#e6d4bd}
+@keyframes orbPulse{50%{opacity:.58;transform:scale(1.08)}}@keyframes mistDrift{to{transform:translate(20px,-10px) rotate(20deg)}}
+.seer-orb.revealing{animation:orbReveal 1.2s ease-in-out infinite alternate}.seer-orb.revealing .orb-star{content:"✦";transform:scale(1.25)}
+@keyframes orbReveal{to{box-shadow:0 0 45px #d8bd8370,inset -15px -18px 30px #08070c,inset 8px 8px 25px #e6c4d066}}
+.seer-status{font-size:11px;color:var(--muted);margin:8px 0 17px;min-height:18px}
+.seer-consult{min-width:205px;letter-spacing:2px}
+.fates-area{margin:34px auto 0;max-width:920px}.fates-intro{margin-bottom:23px}.fates-intro span{padding:0 8px;color:var(--light)}
+.seer-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;position:relative}
+.seer-card{position:relative;z-index:1;background:linear-gradient(160deg,#29202a,#17141b);border:1px solid #b9945c88;border-radius:7px;overflow:hidden;text-align:left;transition:opacity .5s,transform .5s,filter .5s;min-width:0;box-shadow:0 8px 22px #0005}
+.seer-card:before{content:"";position:absolute;inset:6px;border:1px solid #c2a46b35;pointer-events:none;z-index:2}
+.seer-card img{display:block;width:100%;height:205px;object-fit:cover;background:#241c26}
+.seer-card-body{padding:13px;min-height:185px;display:flex;flex-direction:column}
+.seer-card h4{font:14px/1.4 'Cinzel',serif;color:var(--light);margin-bottom:7px}
+.seer-card .seer-meta{font-size:9px;color:var(--gold);line-height:1.5}
+.seer-card .seer-reason{font-size:10px;color:var(--muted);line-height:1.6;margin:10px 0 13px}
+.seer-card button{margin-top:auto;width:100%;font-size:9px;padding:10px 6px}
+.seer-card.cut{opacity:.25;filter:grayscale(1);transform:translateY(12px) scale(.97)}.seer-card.cut:after{content:"THREAD SEVERED";position:absolute;top:45%;left:0;right:0;text-align:center;font-size:9px;letter-spacing:2px;color:var(--light);z-index:3;text-shadow:0 1px 8px #000}
+.fates-thread{height:18px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px;position:relative;margin-bottom:-3px;z-index:2;pointer-events:none}
+.fates-thread i{height:2px;align-self:center;background:linear-gradient(90deg,transparent,#e2c98f,#a87939,transparent);box-shadow:0 0 8px #e2c98f88;transition:opacity .5s,transform .5s}
+.fates-thread i.cut-thread{opacity:0;transform:scaleX(.05) rotate(12deg)}
+.consult-again{margin-top:25px}
+@media(max-width:600px){.seer-section{padding:25px 13px}.seer-cards{grid-template-columns:1fr;max-width:310px;margin:auto}.seer-card img{height:260px}.fates-thread{display:none}.seer-card-body{min-height:0}}
+
+.mobile-header,.mobile-nav{display:none}
+
+/* V2: quiet in-app feedback instead of interrupting browser alerts */
+.toast{
+position:fixed;left:50%;bottom:25px;transform:translate(-50%,18px);
+z-index:60;background:#211921;border:1px solid var(--gold);color:var(--light);
+padding:12px 18px;border-radius:6px;font-size:11px;letter-spacing:.3px;
+box-shadow:0 8px 28px #0008;opacity:0;pointer-events:none;
+transition:opacity .22s,transform .22s;max-width:calc(100vw - 30px);text-align:center
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:760px){
+ .sidebar{display:none}
+ .main{margin:0;height:calc(100vh - 103px);padding:0 15px}
+ .mobile-header{display:block;position:sticky;top:0;z-index:12;background:var(--side);padding:12px 14px;border-bottom:1px solid var(--border)}
+ .mobile-brand{font-size:22px;letter-spacing:5px}
+ .mobile-nav{display:flex;gap:5px;overflow-x:auto;margin-top:10px}
+ .mobile-nav .nav-btn{width:auto;flex-shrink:0;white-space:nowrap;padding:8px;font-size:10px}
+ .topbar{padding:15px 0}
+ .breadcrumb{font-size:8px}
+ .page{padding-top:24px}
+ .movie-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ .poster{height:205px;flex-basis:205px}
+ .stats{gap:6px}
+ .stat{padding:12px 4px}
+ .stat strong{font-size:20px}
+ .stat span{font-size:8px}
+ .search-result{gap:8px}
+ .search-result img{width:48px;height:72px}
+ .toast{bottom:118px}
+}
+@media(min-width:761px) and (max-width:1050px){
+ .movie-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+</style>
+</head>
+
+<body>
+<div class="app" id="app">
+
+<aside class="sidebar">
+ <button class="collapse-btn" onclick="toggleSidebar()" id="collapseBtn" title="Collapse sidebar">‹</button>
+ <div class="brand"><h1>ARCANA</h1><p>THE CINEMATIC ORACLE</p></div>
+ <div class="nav-label">MAIN MENU</div>
+ <div id="desktopNav"></div>
+ <div class="sidebar-footer">THE CINEMATIC UNIVERSE<br>Your next film awaits its revelation.</div>
+</aside>
+
+<header class="mobile-header">
+ <div class="mobile-brand">ARCANA</div>
+ <div class="mobile-nav" id="mobileNav"></div>
+</header>
+
+<main class="main" id="main">
+ <div class="topbar">
+  <div class="breadcrumb">YOUR CINEMATIC ORACLE</div>
+  <div class="status-light">✦ THE ORACLE AWAITS</div>
+ </div>
+
+ <section class="page active" id="oracle">
+  <div class="hero">
+   <div class="hero-symbol">☽ ✦ ☾</div>
+   <h2>What shall we watch?</h2>
+   <p>Somewhere in the deck lies your next cinematic experience.</p>
+   <div class="divider"></div>
+  </div>
+  <div class="oracle-box" id="oracleBox">
+   <h3>THE ORACLE</h3>
+   <p>Allow the cards to reveal your next film.</p>
+   <div class="deck" id="deck">
+    <div class="tarot-card"><span>☽</span></div>
+    <div class="tarot-card"><span>✦</span></div>
+    <div class="tarot-card"><span>☼</span></div>
+   </div>
+   <button class="btn" onclick="drawMovie()">DRAW YOUR FATE</button>
+   <div class="oracle-result" id="oracleResult"></div>
+  </div>
+  <div class="stats" style="margin-top:22px">
+   <div class="stat"><strong id="totalCount">0</strong><span>FILMS IN ARCANA</span></div>
+   <div class="stat"><strong id="plannedCount">0</strong><span>IN THE DECK</span></div>
+   <div class="stat"><strong id="watchedCount">0</strong><span>WATCHED</span></div>
+  </div>
+ </section>
+
+ <section class="page" id="watchlist">
+  <div class="page-heading"><h2>THE DECK</h2><p>Every film awaiting its moment to be drawn.</p></div>
+  <div class="toolbar">
+   <input class="search-input" id="watchSearch" placeholder="Search your deck..." oninput="renderMovies()">
+   <button class="btn" onclick="openAdd()">+ ADD MOVIE</button>
+  </div>
+  <div class="filters">
+   <select id="watchGenre" onchange="renderMovies()"><option value="">All genres</option></select>
+   <select id="watchSort" onchange="renderMovies()">
+    <option value="newest">Recently added</option>
+    <option value="title">Title A–Z</option>
+    <option value="oldest">Oldest added</option>
+   </select>
+  </div>
+  <div class="movie-grid" id="watchGrid"></div>
+ </section>
+
+ <section class="page" id="archive">
+  <div class="page-heading"><h2>THE ARCHIVE</h2><p>Films you have already experienced.</p></div>
+  <div class="movie-grid" id="archiveGrid"></div>
+ </section>
+
+ <section class="page" id="insights">
+  <div class="page-heading"><h2>THE AUGURY</h2><p>Patterns, tendencies, and revelations from your cinematic history.</p></div>
+  <div class="stats">
+   <div class="stat"><strong id="insTotal">0</strong><span>FILMS IN ARCANA</span></div>
+   <div class="stat"><strong id="insPlanned">0</strong><span>IN THE DECK</span></div>
+   <div class="stat"><strong id="insWatched">0</strong><span>WATCHED</span></div>
+  </div>
+  <div class="settings-card"><h3>GENRE DISTRIBUTION</h3><div id="genreStats" class="notice">No movies added yet.</div></div>
+  <section class="seer-section" aria-labelledby="seerTitle">
+   <div class="seer-heading"><div class="seer-kicker">A READING BEYOND THE KNOWN</div><h3 id="seerTitle">THE UNFORESEEN</h3><p>Consult the Seer. Three films, revealed through the patterns of your Archive.</p></div>
+   <div class="seer-orb-wrap"><div class="seer-orb" id="seerOrb"><div class="orb-glow"></div><div class="orb-mist mist-one"></div><div class="orb-mist mist-two"></div><div class="orb-star">✧</div><div class="orb-caption">THE SEER</div></div></div>
+   <div class="seer-status" id="seerStatus">Your Archive will guide the vision.</div>
+   <button class="btn seer-consult" id="seerConsult" onclick="consultSeer()">CONSULT THE SEER</button>
+   <div class="fates-area" id="fatesArea" hidden>
+    <div class="fates-intro">THE FATES HAVE SPOKEN <span>✦</span> THREE PATHS REVEALED</div>
+    <div class="fates-thread" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="seer-cards" id="seerCards"></div>
+    <button class="btn btn-outline consult-again" onclick="consultSeer()">CONSULT THE SEER AGAIN</button>
+   </div>
+  </section>
+ </section>
+
+ <section class="page" id="discovery">
+  <div class="page-heading"><h2>THE PORTAL</h2><p>Discover films and summon them into your Deck.</p></div>
+  <div class="toolbar">
+   <input class="search-input" id="tmdbSearch" placeholder="Search a movie title..." autocomplete="off">
+   <button class="btn" id="searchButton" onclick="searchTMDB()">SEARCH</button>
+  </div>
+  <div id="searchMessage" class="notice">Search for a film to discover its poster and details.</div>
+  <div class="result-list" id="searchResults"></div>
+  <div class="settings-card" style="margin-top:30px">
+   <h3>NOT FINDING YOUR MOVIE?</h3>
+   <p class="notice">You can add a movie manually if it is unavailable in TMDB.</p>
+   <button class="btn btn-outline" onclick="openAdd(true)">MANUAL MOVIE ENTRY</button>
+  </div>
+ </section>
+
+ <section class="page" id="sanctum">
+  <div class="page-heading"><h2>THE SANCTUM</h2><p>Manage your ARCANA database and preferences.</p></div>
+  <div class="settings-card">
+   <h3>DATABASE BACKUP</h3>
+   <p class="notice">Export your ARCANA movie database or restore a previous backup. Keep a backup before making major changes.</p>
+   <button class="btn" onclick="exportData()">EXPORT DATABASE</button>
+   <label class="btn btn-outline" style="display:inline-block;margin-left:7px;cursor:pointer">
+    IMPORT DATABASE
+    <input type="file" accept=".json" onchange="importData(event)" style="display:none">
+   </label>
+  </div>
+  <div class="settings-card">
+   <h3>DATA MANAGEMENT</h3>
+   <p class="notice">Your movies are stored locally in this browser.</p>
+   <button class="btn btn-outline" onclick="clearDatabase()">CLEAR ALL MOVIES</button>
+  </div>
+  <div class="settings-card">
+   <h3>ABOUT ARCANA</h3>
+   <p class="notice">Movie metadata and images provided by TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
+   <p class="notice">© ARCANA · Personal cinematic universe.</p>
+  </div>
+ </section>
+</main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Movie search result detail / manual entry modal -->
+<div class="modal" id="movieModal">
+ <div class="modal-box">
+  <div class="modal-head">
+   <h2 id="modalTitle">ADD A MOVIE</h2>
+   <button class="close" onclick="closeModal()">×</button>
+  </div>
+  <div id="manualFields">
+   <div class="field"><label>MOVIE TITLE *</label><input id="manualTitle" placeholder="Enter movie title"></div>
+   <div class="field"><label>RELEASE YEAR</label><input id="manualYear" type="number" placeholder="2026"></div>
+   <div class="field"><label>GENRE</label><input id="manualGenre" placeholder="Horror, Thriller"></div>
+   <div class="field"><label>RUNTIME (MINUTES)</label><input id="manualRuntime" type="number" placeholder="120"></div>
+   <div class="field"><label>POSTER IMAGE URL (OPTIONAL)</label><input id="manualPoster" type="url" placeholder="https://..."></div>
+  </div>
+  <div class="form-actions">
+   <button class="btn btn-outline" onclick="closeModal()">CANCEL</button>
+   <button class="btn" onclick="saveManualMovie()">ADD TO WATCHLIST</button>
+  </div>
+ </div>
+</div>
+
+<script>
+// ==========================================
+// ARCANA V3 CONFIGURATION
+// ==========================================
+
+// TMDB requests are routed through the Cloudflare Worker.
+// The TMDB credential is stored as a Cloudflare Worker secret, never in this file.
+const WORKER_URL = "https://arcana-tmdb.7pydgg9n9b.workers.dev";
+const IMAGE = "https://image.tmdb.org/t/p/w500";
+
+function tmdbURL(path, params = {}) {
+ const url = new URL(WORKER_URL);
+ url.searchParams.set("path", path);
+ Object.entries(params).forEach(([key, value]) => {
+  if (value !== undefined && value !== null && value !== "") {
+   url.searchParams.set(key, String(value));
+  }
+ });
+ return url.toString();
+}
+
+let toastTimer;
+function showToast(message){
+ const toast=document.getElementById("toast");
+ toast.textContent=message;
+ toast.classList.add("show");
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>toast.classList.remove("show"),2600);
+}
+
+// ==========================================
+// DATABASE
+// ==========================================
+
+let movies = [];
+try {
+ movies = JSON.parse(localStorage.getItem("arcana_movies") || "[]");
+ if (!Array.isArray(movies)) movies = [];
+} catch {
+ movies = [];
+}
+
+movies = movies.map(m => ({
+ ...m,
+ status: m.status === "dropped" ? "planned" : (m.status || "planned")
+}));
+
+function saveDatabase(){
+ localStorage.setItem("arcana_movies", JSON.stringify(movies));
+ updateStats();
+}
+
+// ==========================================
+// NAVIGATION
+// ==========================================
+
+const navItems = [
+ {id:"oracle",icon:"✧",name:"The Oracle"},
+ {id:"watchlist",icon:"♧",name:"The Deck"},
+ {id:"archive",icon:"◈",name:"The Archive"},
+ {id:"insights",icon:"☷",name:"The Augury"},
+ {id:"discovery",icon:"⌕",name:"The Portal"},
+ {id:"sanctum",icon:"⚙",name:"The Sanctum"}
+];
+
+function buildNav(target){
+ const el = document.getElementById(target);
+ navItems.forEach(item=>{
+  const b = document.createElement("button");
+  b.className = "nav-btn";
+  b.dataset.page = item.id;
+  b.innerHTML = `<span class="nav-icon">${item.icon}</span><span class="nav-text">${item.name}</span>`;
+  b.onclick = ()=>navigate(item.id);
+  el.appendChild(b);
+ });
+}
+buildNav("desktopNav");
+buildNav("mobileNav");
+
+function navigate(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll(".nav-btn").forEach(b=>{
+  b.classList.toggle("active",b.dataset.page===id);
+ });
+ renderMovies();
+ updateStats();
+ document.getElementById("main").scrollTop=0;
+}
+
+function toggleSidebar(){
+ const app=document.getElementById("app");
+ app.classList.toggle("collapsed");
+ const collapsed=app.classList.contains("collapsed");
+ localStorage.setItem("arcana_sidebar_collapsed",collapsed);
+ document.getElementById("collapseBtn").textContent=collapsed?"›":"‹";
+}
+
+if(localStorage.getItem("arcana_sidebar_collapsed")==="true"){
+ document.getElementById("app").classList.add("collapsed");
+ document.getElementById("collapseBtn").textContent="›";
+}
+
+// ==========================================
+// MOVIE DATABASE OPERATIONS
+// ==========================================
+
+function addMovie(movie){
+ const duplicate=movies.find(m=>
+  (movie.tmdbId && String(m.tmdbId)===String(movie.tmdbId)) ||
+  (m.title.toLowerCase()===movie.title.toLowerCase() &&
+   String(m.year||"")===String(movie.year||""))
+ );
+ if(duplicate){
+  showToast("This movie is already in your Deck or Archive.");
+  return false;
+ }
+ movies.push(movie);
+ saveDatabase();
+ renderMovies();
+ return true;
+}
+
+function openAdd(manual=false){
+ document.getElementById("manualTitle").value="";
+ document.getElementById("manualYear").value="";
+ document.getElementById("manualGenre").value="";
+ document.getElementById("manualRuntime").value="";
+ document.getElementById("manualPoster").value="";
+ document.getElementById("manualFields").style.display="block";
+ document.getElementById("modalTitle").textContent="MANUAL MOVIE ENTRY";
+ document.getElementById("movieModal").classList.add("open");
+}
+
+function closeModal(){
+ document.getElementById("movieModal").classList.remove("open");
+}
+
+function saveManualMovie(){
+ const title=document.getElementById("manualTitle").value.trim();
+ if(!title){showToast("Please enter a movie title.");return;}
+ const movie={
+  id:"arcana-"+Date.now(),
+  tmdbId:null,
+  title,
+  year:document.getElementById("manualYear").value,
+  genre:document.getElementById("manualGenre").value.trim(),
+  runtime:document.getElementById("manualRuntime").value,
+  poster:document.getElementById("manualPoster").value.trim(),
+  overview:"",
+  status:"planned",
+  added:new Date().toISOString(),
+  source:"manual"
+ };
+ if(addMovie(movie)){
+  closeModal();
+  showToast("Added to your ARCANA Deck.");
+ }
+}
+
+function markWatched(id){
+ movies=movies.map(m=>m.id===id?{...m,status:"watched",dateWatched:new Date().toISOString()}:m);
+ saveDatabase();
+ renderMovies();
+}
+
+function returnToWatchlist(id){
+ movies=movies.map(m=>m.id===id?{...m,status:"planned"}:m);
+ saveDatabase();
+ renderMovies();
+}
+
+function deleteMovie(id){
+ if(!confirm("Remove this movie from ARCANA?"))return;
+ movies=movies.filter(m=>m.id!==id);
+ saveDatabase();
+ renderMovies();
+}
+
+// ==========================================
+// DISPLAY
+// ==========================================
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function cardHTML(m){
+ const poster=m.poster
+ ?`<img src="${escapeHTML(m.poster)}" alt="${escapeHTML(m.title)} poster" onerror="this.style.display='none'">`
+ :`<div class="poster-placeholder">✧</div>`;
+
+ return `<article class="movie-card">
+  <div class="poster">${poster}</div>
+  <div class="movie-info">
+   <h3>${escapeHTML(m.title)}</h3>
+   <div class="movie-meta">${escapeHTML(m.year||"Year unknown")} · ${escapeHTML(m.genre||"Uncategorized")}</div>
+   <div class="movie-meta">${m.runtime?escapeHTML(m.runtime)+" min":"Runtime unavailable"}</div>
+   <div class="movie-actions">
+    ${m.status!=="watched"
+     ?`<button onclick="markWatched('${m.id}')">MARK WATCHED</button>`
+     :`<button onclick="returnToWatchlist('${m.id}')">RETURN TO THE DECK</button>`}
+    <button onclick="deleteMovie('${m.id}')">REMOVE</button>
+   </div>
+  </div>
+ </article>`;
+}
+
+function emptyHTML(title,message){
+ return `<div class="empty">
+ <div class="empty-symbol">☽ ✦ ☾</div>
+ <h3>${title}</h3><p>${message}</p>
+ </div>`;
+}
+
+function renderGrid(id,list,title,message){
+ document.getElementById(id).innerHTML=list.length
+ ?list.map(cardHTML).join("")
+ :emptyHTML(title,message);
+}
+
+function renderMovies(){
+ const searchW=(document.getElementById("watchSearch")?.value||"").toLowerCase();
+ const genreW=document.getElementById("watchGenre")?.value||"";
+ const sort=document.getElementById("watchSort")?.value||"newest";
+
+ let planned=movies.filter(m=>m.status==="planned"||m.status==="watching");
+ let watch=planned.filter(m=>
+  m.title.toLowerCase().includes(searchW) &&
+  (!genreW||(m.genre||"").split(",").map(g=>g.trim()).includes(genreW))
+ );
+
+ watch.sort((a,b)=>{
+  if(sort==="title")return a.title.localeCompare(b.title);
+  if(sort==="oldest")return new Date(a.added)-new Date(b.added);
+  return new Date(b.added)-new Date(a.added);
+ });
+
+ renderGrid("watchGrid",watch,"The Deck is empty","Visit The Portal to discover a movie and add it to your Deck.");
+ renderGrid("archiveGrid",movies.filter(m=>m.status==="watched"),"The Archive is empty","Movies you mark as watched will appear here.");
+
+ const genres=[...new Set(movies.flatMap(m=>(m.genre||"").split(",").map(g=>g.trim()).filter(Boolean)))].sort();
+ const select=document.getElementById("watchGenre");
+ if(select){
+  const old=select.value;
+  select.innerHTML='<option value="">All genres</option>'+
+   genres.map(g=>`<option value="${escapeHTML(g)}">${escapeHTML(g)}</option>`).join("");
+  select.value=genres.includes(old)?old:"";
+ }
+ updateStats();
+}
+
+function updateStats(){
+ const total=movies.length;
+ const planned=movies.filter(m=>m.status==="planned"||m.status==="watching").length;
+ const watched=movies.filter(m=>m.status==="watched").length;
+ ["totalCount","insTotal"].forEach(id=>document.getElementById(id).textContent=total);
+ ["plannedCount","insPlanned"].forEach(id=>document.getElementById(id).textContent=planned);
+ ["watchedCount","insWatched"].forEach(id=>document.getElementById(id).textContent=watched);
+
+ const counts={};
+ movies.forEach(m=>(m.genre||"").split(",").map(g=>g.trim()).filter(Boolean).forEach(g=>counts[g]=(counts[g]||0)+1));
+ const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+ document.getElementById("genreStats").innerHTML=sorted.length
+ ?sorted.map(([g,n])=>`<p style="padding:7px 0;border-bottom:1px solid var(--border)">${escapeHTML(g)} <span style="float:right;color:var(--gold)">${n}</span></p>`).join("")
+ :"No movies added yet.";
+}
+
+// ==========================================
+// TMDB SEARCH
+// ==========================================
+
+let searchTimer;
+
+document.getElementById("tmdbSearch").addEventListener("input",()=>{
+ clearTimeout(searchTimer);
+ const q=document.getElementById("tmdbSearch").value.trim();
+ if(q.length<2){
+  document.getElementById("searchResults").innerHTML="";
+  document.getElementById("searchMessage").textContent="Enter at least two characters to search.";
+  return;
+ }
+ searchTimer=setTimeout(searchTMDB,500);
+});
+
+document.getElementById("tmdbSearch").addEventListener("keydown",e=>{
+ if(e.key==="Enter"){clearTimeout(searchTimer);searchTMDB();}
+});
+
+async function searchTMDB(){
+ const query=document.getElementById("tmdbSearch").value.trim();
+ const results=document.getElementById("searchResults");
+ const message=document.getElementById("searchMessage");
+ if(!query)return;
+message.textContent="Searching the cinematic universe...";
+ results.innerHTML="";
+
+ try{
+  const response=await fetch(tmdbURL("/search/movie", {
+   query,
+   include_adult:"false",
+   language:"en-US",
+   page:"1"
+  }));
+  if(!response.ok)throw new Error("Movie search failed ("+response.status+"). Please check the Cloudflare connection.");
+  const data=await response.json();
+
+  if(!data.results.length){
+   message.textContent="No matching movies found. Try another title or use manual entry.";
+   return;
+  }
+
+  message.textContent=data.total_results+" matching movies found.";
+  results.innerHTML=data.results.slice(0,12).map(m=>{
+   const year=m.release_date?m.release_date.slice(0,4):"Year unknown";
+   const poster=m.poster_path?IMAGE+m.poster_path:"";
+   const already=movies.some(x=>
+    String(x.tmdbId)===String(m.id) ||
+    (x.title.toLowerCase()===m.title.toLowerCase() && String(x.year||"")===String(year==="Year unknown"?"":year))
+   );
+
+   return `<div class="search-result">
+    ${poster?`<img src="${poster}" alt="" onerror="this.style.visibility='hidden'">`:`<div class="poster-placeholder" style="width:48px;text-align:center">✧</div>`}
+    <div class="search-result-info">
+     <h3>${escapeHTML(m.title)}</h3>
+     <p>${escapeHTML(year)}</p>
+     <p>${escapeHTML(m.overview||"No synopsis available.")}</p>
+    </div>
+    <button class="btn btn-small ${already?"btn-outline":""}" ${already?"disabled":""} onclick="addFromTMDB(${m.id})">
+     ${already?"ADDED":"ADD"}
+    </button>
+   </div>`;
+  }).join("");
+
+ }catch(error){
+  message.textContent=error.message;
+ }
+}
+
+async function addFromTMDB(id){
+ try{
+  const response=await fetch(tmdbURL("/movie/"+id, {language:"en-US"}));
+  if(!response.ok)throw new Error("Could not retrieve movie details.");
+  const d=await response.json();
+
+  const movie={
+   id:"tmdb-"+d.id,
+   tmdbId:d.id,
+   title:d.title,
+   year:d.release_date?d.release_date.slice(0,4):"",
+   genre:(d.genres||[]).map(g=>g.name).join(", "),
+   runtime:d.runtime||"",
+   poster:d.poster_path?IMAGE+d.poster_path:"",
+   overview:d.overview||"",
+   status:"planned",
+   added:new Date().toISOString(),
+   source:"tmdb"
+  };
+
+  if(addMovie(movie)){
+   renderMovies();
+   searchTMDB();
+   showToast("Added to your ARCANA Deck.");
+  }
+ }catch(error){
+  showToast(error.message);
+ }
+}
+
+// ==========================================
+// THE SEER — THE UNFORESEEN
+// ==========================================
+const seerGenreIds={
+ Action:28,Adventure:12,Animation:16,Comedy:35,Crime:80,Documentary:99,
+ Drama:18,Family:10751,Fantasy:14,History:36,Horror:27,Music:10402,
+ Mystery:9648,Romance:10749,ScienceFiction:878,Thriller:53,War:10752,Western:37
+};
+let seerReading=[];
+
+function seerReason(movie,topGenre){
+ const genres=(movie.genre_ids||[]).map(id=>Object.keys(seerGenreIds).find(g=>seerGenreIds[g]===id)).filter(Boolean);
+ if(genres.includes(topGenre))return `The Archive returns often to ${topGenre.toLowerCase()}. This film offers a new path through a familiar interest.`;
+ return `A deliberate step beyond your strongest pattern, chosen to introduce a different cinematic direction.`;
+}
+
+async function consultSeer(){
+ const watched=movies.filter(m=>m.status==='watched');
+ const status=document.getElementById('seerStatus');
+ const orb=document.getElementById('seerOrb');
+ const button=document.getElementById('seerConsult');
+ const area=document.getElementById('fatesArea');
+ if(watched.length<3){
+  status.textContent='The Seer needs at least three films in your Archive to recognize a pattern.';
+  showToast('Add at least three watched films to consult the Seer.');
+  return;
+ }
+const counts={};
+ watched.forEach(m=>(m.genre||'').split(',').map(g=>g.trim()).filter(Boolean).forEach(g=>counts[g]=(counts[g]||0)+1));
+ const topGenre=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0]?.[0]||'';
+ const genreId=seerGenreIds[topGenre];
+ const excluded=new Set(movies.map(m=>String(m.tmdbId||'' )).filter(Boolean));
+ status.textContent='The crystal awakens. The Fates are weaving three possibilities…';
+ button.disabled=true;button.textContent='CONSULTING…';orb.classList.add('revealing');area.hidden=true;
+ try{
+  const params=new URLSearchParams({language:'en-US',sort_by:'popularity.desc',include_adult:'false',page:'1',vote_count_gte:'35'});
+  if(genreId)params.set('with_genres',String(genreId));
+  const response=await fetch(tmdbURL("/discover/movie", Object.fromEntries(params)));
+  if(!response.ok)throw new Error('The Seer could not reach the cinematic archive. Check your TMDB connection.');
+  const data=await response.json();
+  let candidates=(data.results||[]).filter(m=>m.poster_path&&!excluded.has(String(m.id)));
+  if(candidates.length<3){
+   const fallback=await fetch(tmdbURL("/discover/movie", {
+    language:"en-US",
+    sort_by:"vote_average.desc",
+    include_adult:"false",
+    vote_count_gte:"80",
+    page:"1"
+   }));
+   if(fallback.ok){const extra=await fallback.json();candidates=candidates.concat((extra.results||[]).filter(m=>m.poster_path&&!excluded.has(String(m.id))&&!candidates.some(c=>c.id===m.id)));}
+  }
+  if(candidates.length<3)throw new Error('There are not enough new films to reveal. Try again later.');
+  // Two recommendations follow the Archive's strongest genre; the third encourages discovery.
+  const selected=[];
+  if(genreId){selected.push(...candidates.filter(m=>(m.genre_ids||[]).includes(genreId)).slice(0,2));}
+  for(const m of candidates){if(selected.length>=3)break;if(!selected.some(x=>x.id===m.id))selected.push(m);}
+  seerReading=selected.slice(0,3);
+  document.getElementById('seerCards').innerHTML=seerReading.map((m,i)=>{
+   const year=m.release_date?m.release_date.slice(0,4):'Year unknown';
+   const genres=(m.genre_ids||[]).map(id=>Object.keys(seerGenreIds).find(g=>seerGenreIds[g]===id)).filter(Boolean);
+   const reason=seerReason(m,topGenre);
+   return `<article class="seer-card" id="seer-card-${m.id}"><img src="${IMAGE+m.poster_path}" alt="${escapeHTML(m.title)} poster"><div class="seer-card-body"><h4>${escapeHTML(m.title)}</h4><div class="seer-meta">${escapeHTML(year)} · ${escapeHTML(genres.slice(0,2).join(' / ')||'Cinematic discovery')}</div><p class="seer-reason">${escapeHTML(reason)}</p><button class="btn" onclick="addSeerMovie(${m.id})">ADD TO THE DECK</button></div></article>`;
+  }).join('');
+  document.getElementById('fatesArea').hidden=false;
+  status.textContent=`The Archive's strongest recurring genre is ${topGenre||'varied cinema'}. Three paths have appeared.`;
+ }catch(error){status.textContent=error.message;showToast(error.message);}
+ finally{orb.classList.remove('revealing');button.disabled=false;button.textContent='CONSULT THE SEER';}
+}
+
+async function addSeerMovie(tmdbId){
+ const movie=seerReading.find(m=>String(m.id)===String(tmdbId));
+ if(!movie)return;
+ const card=document.getElementById('seer-card-'+tmdbId);
+ const thread=[...document.querySelectorAll('.fates-thread i')][seerReading.findIndex(m=>String(m.id)===String(tmdbId))];
+ try{
+  const response=await fetch(tmdbURL("/movie/"+tmdbId, {language:"en-US"}));
+  if(!response.ok)throw new Error('Could not retrieve the film details.');
+  const d=await response.json();
+  const added=addMovie({id:'tmdb-'+d.id,tmdbId:d.id,title:d.title,year:d.release_date?d.release_date.slice(0,4):'',genre:(d.genres||[]).map(g=>g.name).join(', '),runtime:d.runtime||'',poster:d.poster_path?IMAGE+d.poster_path:'',overview:d.overview||'',status:'planned',added:new Date().toISOString(),source:'seer'});
+  if(added){card?.classList.add('cut');thread?.classList.add('cut-thread');const b=card?.querySelector('button');if(b){b.disabled=true;b.textContent='THREAD SEVERED';}showToast('The thread is cut. The film has joined your Deck.');}
+ }catch(error){showToast(error.message);}
+}
+
+// ==========================================
+// ORACLE
+// ==========================================
+
+function drawMovie(){
+ const eligible=movies.filter(m=>m.status==="planned");
+ const result=document.getElementById("oracleResult");
+ if(!eligible.length){
+  result.style.display="block";
+  result.innerHTML="<h3>The deck is silent.</h3><p>Add films to your Deck before drawing your fate.</p>";
+  return;
+ }
+ const box=document.getElementById("oracleBox");
+ box.classList.add("shuffling");
+ result.style.display="none";
+
+ setTimeout(()=>{
+  box.classList.remove("shuffling");
+  const m=eligible[Math.floor(Math.random()*eligible.length)];
+  result.style.display="block";
+  result.innerHTML=`
+   ${m.poster?`<img src="${escapeHTML(m.poster)}" alt="Movie poster">`:""}
+   <h3>${escapeHTML(m.title)}</h3>
+   <p>${escapeHTML(m.year||"Year unknown")} · ${escapeHTML(m.genre||"Uncategorized")} · ${m.runtime?escapeHTML(m.runtime)+" min":"Runtime unknown"}</p>
+   <p>${escapeHTML(m.overview||"Your next cinematic experience awaits.")}</p>
+   <div class="result-actions">
+    <button class="btn" onclick="markWatched('${m.id}');navigate('archive')">MARK WATCHED</button>
+    <button class="btn btn-outline" onclick="drawMovie()">DRAW AGAIN</button>
+   </div>`;
+ },1100);
+}
+
+// ==========================================
+// BACKUP
+// ==========================================
+
+function exportData(){
+ const blob=new Blob([JSON.stringify(movies,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="arcana-backup.json";a.click();
+ URL.revokeObjectURL(url);
+}
+
+function importData(event){
+ const file=event.target.files[0];
+ if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const data=JSON.parse(reader.result);
+   if(!Array.isArray(data)||!data.every(m=>m.id&&m.title&&m.status)){
+    throw new Error("Invalid backup");
+   }
+   if(confirm("Replace your current ARCANA movie database with this backup?")){
+    movies=data.map(m=>({...m,status:m.status==="dropped"?"planned":m.status}));
+    saveDatabase();
+    renderMovies();
+    showToast("Backup restored.");
+   }
+  }catch{
+   showToast("Unable to import this backup.");
+  }
+ };
+ reader.readAsText(file);
+ event.target.value="";
+}
+
+function clearDatabase(){
+ if(!confirm("Permanently remove all movies from ARCANA? Export a backup first if needed."))return;
+ movies=[];
+ saveDatabase();
+ renderMovies();
+ showToast("Your ARCANA movie database has been cleared.");
+}
+
+// ==========================================
+// START APPLICATION
+// ==========================================
+
+renderMovies();
+updateStats();
+</script>
+</body>
+</html>
